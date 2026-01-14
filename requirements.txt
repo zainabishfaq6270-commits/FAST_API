@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+sqlalchemy
+pyodbc
+python-dotenv
+jinja2
+google-generativeai
+PyMuPDF
+python-docx
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart

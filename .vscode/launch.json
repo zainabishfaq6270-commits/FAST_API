@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "FastAPI (Backend)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "args": [
+                "main:app",
+                "--reload",
+                "--port",
+                "8000"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}"
+            }
+        },
+        {
+            "name": "Django (Frontend)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/django_backend/manage.py",
+            "args": [
+                "runserver",
+                "8001"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/django_backend"
+        }
+    ]
+}

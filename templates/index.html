@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Flashcard Generator | Premium Study Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 600;
+        }
+
+        p.subtitle {
+            color: #94a3b8;
+            margin-bottom: 3rem;
+        }
+
+        .input-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            margin-bottom: 3rem;
+            transform: translateY(0);
+            transition: all 0.3s ease;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: white;
+            padding: 1rem;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            margin-top: 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        button:disabled {
+            background: #475569;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Flashcard Grid */
+        #card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            width: 100%;
+            margin-top: 2rem;
+        }
+
+        .flashcard {
+            perspective: 1000px;
+            height: 200px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .front,
+        .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .front {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .back {
+            background: var(--primary);
+            transform: rotateY(180deg);
+            color: white;
+        }
+
+        .loader {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .loader-dots {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 0.6s infinite alternate;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes bounce {
+            to {
+                transform: translateY(-10px);
+                opacity: 0.5;
+            }
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 2rem;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; width: 100%;">
+            <div style="flex: 1;"></div>
+            <h1 style="margin: 0; flex: 2; text-align: center;">AI flashcard</h1>
+            <div style="flex: 1; text-align: right;">
+                <a href="/dashboard" class="btn-secondary"
+                    style="color: #94a3b8; text-decoration: none; font-size: 0.9rem; border: 1px solid var(--glass-border); padding: 0.6rem 1.2rem; border-radius: 12px; transition: 0.3s;">My
+                    Library</a>
+            </div>
+        </header>
+        <p class="subtitle">Transform any text into smart flashcards instantly using AI.</p>
+
+        <div class="input-card">
+            <textarea id="topic-input" placeholder="Paste your text or notes here..."></textarea>
+            <div style="margin: 1rem 0;">
+                <label style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Assign to Folder (Optional):</label>
+                <select id="folder-select" style="width: 100%; background: rgba(0, 0, 0, 0.2); border: 1px solid var(--glass-border); border-radius: 12px; color: white; padding: 0.8rem; outline: none;">
+                    <option value="">No Folder</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button id="generate-btn">Generate Flashcards</button>
+                <button id="upload-btn"
+                    style="background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border);">Upload Document
+                    (PDF/Docx)</button>
+                <input type="file" id="file-input" style="display: none;" accept=".pdf,.docx,.txt">
+            </div>
+            <div class="loader" id="loader">
+                <div class="loader-dots">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <p style="margin-top: 1rem; color: #94a3b8">AI is thinking...</p>
+            </div>
+        </div>
+
+        <div id="card-grid"></div>
+    </div>
+
+    <footer>
+        &copy; 2026 AI flashcard Generator
+    </footer>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = '/login';
+
+        const generateBtn = document.getElementById('generate-btn');
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInput = document.getElementById('file-input');
+        const inputField = document.getElementById('topic-input');
+        const grid = document.getElementById('card-grid');
+        const loader = document.getElementById('loader');
+        const folderSelect = document.getElementById('folder-select');
+
+        // Load folders on page load
+        async function loadFolders() {
+            try {
+                const response = await fetch('/folders', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const folders = await response.json();
+                
+                folderSelect.innerHTML = '<option value="">No Folder</option>';
+                folders.forEach(folder => {
+                    const option = document.createElement('option');
+                    option.value = folder.id;
+                    option.textContent = folder.name;
+                    folderSelect.appendChild(option);
+                });
+            } catch (err) {
+                console.error('Error loading folders:', err);
+            }
+        }
+
+        function displayCards(cards) {
+            grid.innerHTML = '';
+            cards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'flashcard';
+                cardEl.innerHTML = `
+                    <div class="flashcard-inner">
+                        <div class="front"><h3>${card.front}</h3></div>
+                        <div class="back"><p>${card.back}</p></div>
+                    </div>
+                `;
+                cardEl.addEventListener('click', () => cardEl.classList.toggle('flipped'));
+                grid.appendChild(cardEl);
+            });
+        }
+
+        async function handleRequest(url, options) {
+            generateBtn.disabled = true;
+            uploadBtn.disabled = true;
+            loader.style.display = 'block';
+            grid.innerHTML = '';
+
+            try {
+                const response = await fetch(url, {
+                    ...options,
+                    headers: {
+                        ...options.headers,
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                const data = await response.json();
+
+                if (data.error) throw new Error(data.error);
+                if (response.status !== 200) throw new Error(data.detail || "Server Error");
+
+                displayCards(data);
+            } catch (err) {
+                alert("Error: " + err.message);
+                console.error(err);
+            } finally {
+                generateBtn.disabled = false;
+                uploadBtn.disabled = false;
+                loader.style.display = 'none';
+            }
+        }
+
+        generateBtn.addEventListener('click', async () => {
+            const text = inputField.value.trim();
+            if (!text) return alert("Please enter some text!");
+
+            const folderId = folderSelect.value;
+            const body = folderId ? 
+                { text: text, folder_id: parseInt(folderId) } : 
+                { text: text };
+
+            handleRequest('/generate/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+        });
+
+        uploadBtn.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            const folderId = folderSelect.value;
+            if (folderId) {
+                formData.append('folder_id', folderId);
+            }
+
+            handleRequest('/upload-file/', {
+                method: 'POST',
+                body: formData
+            });
+
+            // Clear input so same file can be uploaded again
+            fileInput.value = '';
+        });
+
+        // Load folders when page loads
+        loadFolders();
+    </script>
+</body>
+
+</html>
